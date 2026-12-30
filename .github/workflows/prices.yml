@@ -1,0 +1,38 @@
+# The price bot. Publishes to the `price-data` branch as a single commit that
+# is replaced each run, so prices never pile up in git history and the site is
+# not redeployed. Scheduled runs only start once this file is on main.
+name: prices
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */8 * * *' # 3x a day, leaving eBay quota for visitors
+concurrency: prices
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run refresh
+        env:
+          BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          WALMART_CONSUMER_ID: ${{ secrets.WALMART_CONSUMER_ID }}
+          WALMART_PRIVATE_KEY: ${{ secrets.WALMART_PRIVATE_KEY }}
+          WALMART_KEY_VERSION: ${{ secrets.WALMART_KEY_VERSION }}
+      - name: Publish
+        run: |
+          git config user.name "price-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan price-data
+          git rm -rfq --cached .
+          cp data/prices.json prices.json
+          git add prices.json
+          git commit -qm "Current prices"
+          git push -f origin price-data
