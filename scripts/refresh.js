@@ -7,8 +7,9 @@ import { activeRetailers, NAMES } from '../lib/retailers/index.js';
 
 const active = Object.keys(activeRetailers());
 if (!active.length) {
-  console.error('No retailer keys set, so there are no prices to check. See .env.example.');
-  process.exit(1);
+  // Not a failure: the schedule runs before any keys have been added.
+  console.log('No retailer keys set, so there are no prices to check. See .env.example.');
+  process.exit(0);
 }
 
 const file = (name) => new URL(`../data/${name}`, import.meta.url);

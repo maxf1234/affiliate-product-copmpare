@@ -27,6 +27,7 @@ jobs:
           WALMART_PRIVATE_KEY: ${{ secrets.WALMART_PRIVATE_KEY }}
           WALMART_KEY_VERSION: ${{ secrets.WALMART_KEY_VERSION }}
       - name: Publish
+        if: hashFiles('data/prices.json') != ''
         run: |
           git config user.name "price-bot"
           git config user.email "bot@users.noreply.github.com"
